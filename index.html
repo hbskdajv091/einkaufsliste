@@ -13,10 +13,11 @@
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="caveat.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Source Sans 3";src:url(source-sans-3.woff2) format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:Caveat;src:url(caveat.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16171a);--ink:light-dark(#161616,#ecebe7);--mute:light-dark(#5d5d5d,#a4a4aa);--rule:light-dark(#c2c2c2,#3a3d44);--soft:light-dark(#f4f4f2,#202227);--pen:light-dark(#1c46ad,#93b4ff)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
