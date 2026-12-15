@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Einkaufsliste</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Einkauf">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16171a);--ink:light-dark(#161616,#ecebe7);--mute:light-dark(#5d5d5d,#a4a4aa);--rule:light-dark(#c2c2c2,#3a3d44);--soft:light-dark(#f4f4f2,#202227);--pen:light-dark(#1c46ad,#93b4ff)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right),calc((100% - 1000px)/2)) 12px max(16px,env(safe-area-inset-left),calc((100% - 1000px)/2));border-bottom:3px solid var(--ink);background:var(--bg);z-index:5}
+@media(min-width:900px){header{position:sticky;top:0}}
+.ttl{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-right:auto}
+h1{margin:0;font-size:clamp(32px,6vw,44px);line-height:1.05;font-weight:800;letter-spacing:-.01em}
+.date{font-family:Caveat,cursive;color:var(--pen);font-size:27px;line-height:1}
+.tabs{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.tabs a{display:flex;align-items:center;min-height:42px;padding:0 15px;color:var(--ink);text-decoration:none;font-weight:600}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+main{max-width:1000px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:16px 0 10px}
+.stat{margin-right:auto;font-weight:700;font-size:19px}
+.btn{min-height:44px;padding:8px 15px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.note{margin:0 0 10px;padding:10px 14px;background:var(--soft);border-radius:10px}
+#list{display:flex;flex-direction:column;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 60px 96px 60px;border-bottom:1px solid var(--rule);min-height:50px}
+.row>*+*{border-left:1px solid var(--rule)}
+.hd{min-height:0;font-size:14px;font-weight:700;color:var(--mute);border-bottom:2px solid var(--ink)}
+.hd>*{padding:6px 10px;text-align:center}.hd>:first-child{text-align:left}
+.nm{padding:11px 12px;cursor:pointer}
+.tx{font-size:17px}
+.once .tx{font-family:Caveat,cursive;font-size:25px;line-height:1.05;color:var(--pen)}
+.got .tx{text-decoration:line-through;text-decoration-color:var(--pen);text-decoration-thickness:2px;color:var(--mute)}
+.mk,.ck{position:relative;display:grid;place-items:center;border:0;padding:0;background:none}
+.mk svg,.ck svg{width:36px;height:36px;fill:none;stroke:var(--pen);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+@media(hover:hover){.mk:hover svg,.ck:hover svg{opacity:.22}}
+.need .mk svg,.got .ck svg{opacity:1}
+.by{position:absolute;left:2px;right:2px;bottom:1px;font-size:13px;line-height:1.2;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qty{width:100%;border:0;background:none;padding:0 6px;text-align:center;font-family:Caveat,cursive;font-size:25px;color:var(--pen);border-radius:0}
+.gh{padding:16px 2px 6px;font-weight:800;font-size:15px;border-bottom:2px solid var(--ink)}
+#list .add{grid-template-columns:minmax(0,1fr) auto 60px;order:900000}
+.add input[type=text]{border:0;background:none;padding:10px 12px;font-family:Caveat,cursive;font-size:25px;color:var(--pen);border-radius:0}
+.add input[type=text]::placeholder{color:var(--mute);opacity:.8}
+.keep{display:flex;align-items:center;gap:6px;padding:0 10px;font-size:15px;color:var(--mute);white-space:nowrap}
+.keep input{width:20px;height:20px;accent-color:var(--pen)}
+.add button{border:0;background:none;font-size:30px;line-height:1;color:var(--pen)}
+.blank{order:900001;cursor:text}
+.empty{order:1;padding:18px 12px;color:var(--mute)}
+.empty .btn{margin-top:10px}
+.edit .nm .tx{text-decoration:underline dotted var(--pen);text-underline-offset:5px}
+[data-v=einkaufen] .row{grid-template-columns:minmax(0,1fr) 96px 64px}
+[data-v=einkaufen] .mk,[data-v=einkaufen] .c-mk,[data-v=einkaufen] .blank,[data-v=einkaufen] .row[data-id]:not(.need){display:none}
+[data-v=einkaufen] .got{opacity:.7}
+.welcome{max-width:560px;padding:28px 0}
+.welcome h2{margin:0 0 10px;font-size:30px;line-height:1.1}
+.welcome p{margin:0 0 16px}
+.welcome .or{margin:28px 0 10px;font-weight:700}
+.field{width:100%;min-height:46px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);font-size:17px;margin-bottom:8px}
+dialog{width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);border:2px solid var(--ink);border-radius:14px;background:var(--bg);color:var(--ink);padding:20px}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 12px;font-size:26px;line-height:1.1}
+dialog p{margin:0 0 12px}
+label.lbl{display:block;font-weight:700;margin:14px 0 6px}
+.small{font-size:15px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}
+.acts.l{justify-content:flex-start}
+.chk{display:flex;align-items:center;gap:8px;margin:10px 0;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:var(--pen)}
+.edrow{display:flex;flex-wrap:wrap;gap:8px}
+.del{color:#b3261e;border-color:#b3261e}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);padding:8px 8px 8px 16px;background:var(--ink);color:var(--bg);border-radius:12px;z-index:20}
+#toast button{flex:none;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:var(--bg);color:var(--ink);font-weight:700}
+@media(max-width:560px){body{font-size:16px}.row{grid-template-columns:minmax(0,1fr) 50px 74px 50px}[data-v=einkaufen] .row{grid-template-columns:minmax(0,1fr) 74px 56px}.nm{padding:10px 8px}.tabs a{padding:0 13px}.keep span{display:none}.stat{width:100%}}
+@media(prefers-reduced-motion:no-preference){.mk svg,.ck svg{transition:opacity .15s}}
+</style>
+</head>
+<body data-v="liste">
+<header>
+  <div class="ttl"><h1>Einkaufsliste</h1><span class="date" id="date"></span></div>
+  <nav class="tabs" id="tabs" aria-label="Ansicht" hidden><a href="#liste">Liste</a><a href="#einkaufen">Einkaufen</a></nav>
+  <button class="btn" id="shareBtn" type="button" hidden>Teilen</button>
+</header>
+<main>
+  <section class="welcome" id="welcome" hidden>
+    <h2>Willkommen</h2>
+    <p>Lege einmal eine Familienliste an. Danach schickst du allen anderen den Link, und ihr schreibt gemeinsam in dieselbe Liste.</p>
+    <button class="btn pri" id="createBtn" type="button">Neue Familienliste anlegen</button>
+    <p class="or">Du hast schon einen Link von der Familie?</p>
+    <input class="field" id="joinTxt" type="url" placeholder="Link hier einfügen" aria-label="Link zur Familienliste" autocomplete="off">
+    <button class="btn" id="joinBtn" type="button">Liste öffnen</button>
+    <p class="small" id="joinMsg" aria-live="polite"></p>
+  </section>
+
+  <section id="app" hidden>
+    <div class="bar">
+      <span class="stat" id="stat">Liste wird geladen …</span>
+      <button class="btn" id="editBtn" type="button">Bearbeiten</button>
+      <button class="btn pri" id="doneBtn" type="button">Einkauf erledigt</button>
+    </div>
+    <p class="note" id="note" hidden></p>
+    <p class="note" id="editNote" hidden>Tippe auf einen Artikel, um ihn umzubenennen, zu verschieben oder zu löschen.</p>
+    <div id="list">
+      <div class="row hd" style="order:0"><span>Artikel</span><span class="c-mk">Sa.</span><span>Menge</span><span class="c-ck">Korb</span></div>
+      <div class="gh" data-g="0" hidden>Noch zu holen</div>
+      <div class="gh" data-g="1" hidden>Schon im Korb</div>
+      <div class="empty" id="empty" hidden>
+        Die Liste ist noch leer.<br>
+        <button class="btn pri" id="seedBtn" type="button">Startliste vom Zettel laden (47 Artikel)</button>
+      </div>
+      <form class="row add" id="add" autocomplete="off">
+        <input type="text" id="newTxt" maxlength="120" placeholder="Noch etwas eintragen …" aria-label="Neuer Artikel" enterkeyhint="done">
+        <label class="keep" title="Bleibt dauerhaft auf der Liste"><input type="checkbox" id="keep"><span>fest</span></label>
+        <button type="submit" aria-label="Eintragen">+</button>
+      </form>
+      <div class="row blank" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="row blank" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="share">
+  <h2>Familie einladen</h2>
+  <p>Schick diesen Link an alle, die mitschreiben sollen. Wer den Link hat, kann die Liste sehen und ändern, also nur an die Familie schicken.</p>
+  <input class="field" id="shareUrl" readonly aria-label="Link zur Familienliste">
+  <div class="acts l">
+    <button class="btn pri" id="copyBtn" type="button">Link kopieren</button>
+    <button class="btn" id="sendBtn" type="button" hidden>Senden …</button>
+  </div>
+  <label class="lbl" for="meName">Dein Name</label>
+  <input class="field" id="meName" maxlength="20" placeholder="z.B. Mama" autocomplete="given-name">
+  <p class="small">Steht klein unter deinen Kreuzen, damit alle sehen, wer was eingetragen hat.</p>
+  <div class="acts">
+    <button class="btn pri" id="shareClose" type="button">Fertig</button>
+  </div>
+</dialog>
+
+<dialog id="done">
+  <h2>Einkauf erledigt?</h2>
+  <p>Alle Haken im Korb werden gelöscht, dazu Kreuze und Mengen dieser Sachen. Handschriftliche Einmal-Artikel verschwinden.</p>
+  <label class="chk"><input type="checkbox" id="keepOpen" checked> Nicht abgehakte Sachen für nächsten Samstag stehen lassen</label>
+  <div class="acts">
+    <button class="btn" type="button" id="doneNo">Abbrechen</button>
+    <button class="btn pri" type="button" id="doneGo">Neue Woche starten</button>
+  </div>
+</dialog>
+
+<dialog id="ed">
+  <h2>Artikel bearbeiten</h2>
+  <input class="field" id="edTxt" maxlength="120" aria-label="Name">
+  <label class="chk"><input type="checkbox" id="edKeep"> Fest auf der Liste (sonst nur diesen Samstag)</label>
+  <div class="edrow">
+    <button class="btn" type="button" id="edUp">↑ Nach oben</button>
+    <button class="btn" type="button" id="edDown">↓ Nach unten</button>
+    <button class="btn del" type="button" id="edDel">Löschen</button>
+  </div>
+  <div class="acts">
+    <button class="btn" type="button" id="edNo">Abbrechen</button>
+    <button class="btn pri" type="button" id="edSave">Speichern</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" hidden><span id="toastT"></span><button type="button" id="undo">Rückgängig</button></div>
+
+<script type="module">
+const SDK='https://www.gstatic.com/firebasejs/13.4.0/';
+const START=['O-Saft','Salat, Champignons','Kartoffeln, Karotten','Paprika, Zwiebeln','Obst','Eier','Olivenöl, Sonnenblumenöl','Tomatensauce','Pril','T-Papier, Küchenrolle','Salz','Nudeln, Reis','Zucker, Mehl','Toast, Schokohörnchen','Reiswaffel gesalzen, Waffeln','Pfefferminztee','Kaffee, Filter','Kaffeekapseln','Nutella, Honig, Marmelade','2 Milch','Sahne','Butter','Joghurt','Ketchup, Majo','Senf süß/mittel, BBQ Majo','Hefe','Käse','Parmesan gerieben','Backcamembert, griechisch','2x Knödel, Spätzle','Corny Müsliriegel Schoko','Dinos, Spinat','Pommes, Wedges','Fischstäbchen, Pizza','Fix, Suppe','Maggi, Gemüsebrühe','Essiggurken, Peperoni','Sauerkraut','Eis','Getränke','Chips, Erdnüsse','American Cookies, Prinzenrolle','Wein','Frischhaltefolie','Brotzeittüten Papier','Backpapierzuschnitte','Flüssigseife'];
+const $=s=>document.querySelector(s);
+const X='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 9c5 6 13 15 21 22M30 9c-6 7-13 14-20 22"/></svg>';
+const TICK='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 21c3 3 6 6 8 10 5-9 10-16 17-23"/></svg>';
+const store={get(k){try{return localStorage.getItem('einkauf.'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('einkauf.'+k,v)}catch(e){}}};
+const today=new Date();
+const sat=new Date(today.getFullYear(),today.getMonth(),today.getDate()+((6-today.getDay()+7)%7));
+$('#date').textContent='für Samstag, '+sat.toLocaleDateString('de-DE',{day:'numeric',month:'long'});
+
+const KEY_RE=/^[A-Za-z0-9]{20,64}$/;
+function keyFrom(text){const m=/[?&]k=([A-Za-z0-9]{20,64})/.exec(text||'');if(m)return m[1];const t=(text||'').trim();return KEY_RE.test(t)?t:null}
+function newKey(){const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',b=new Uint32Array(24);crypto.getRandomValues(b);return [...b].map(n=>a[n%a.length]).join('')}
+function linkFor(k){return location.origin+location.pathname+'?k='+k}
+function useKey(k){store.set('key',k);history.replaceState(null,'','?k='+k+location.hash);start(k)}
+
+let fb=null,db=null,key=null,loaded=false,view='liste',undo=null,me=store.get('name')||'';
+const items=new Map(),rows=new Map();
+let order=[];
+const list=$('#list');
+const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+
+function note(t){$('#note').textContent=t;$('#note').hidden=!t}
+let tt;
+function toast(t,withUndo){$('#toastT').textContent=t;$('#undo').hidden=!withUndo;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('#toast').hidden=true},7000)}
+function remember(label,entries){undo=entries;toast(label,true)}
+function err(e){
+  const c=e&&e.code||'';
+  if(c==='permission-denied')note('Speichern wurde abgelehnt. Sind die Firestore-Regeln richtig eingetragen?');
+  else if(c==='resource-exhausted')toast('Das kostenlose Tageslimit ist erreicht. Morgen geht es wieder.',false);
+  else toast('Konnte nicht speichern. Bitte nochmal versuchen.',false);
+}
+const itemRef=id=>fb.doc(db,'lists',key,'items',id);
+const run=p=>p.catch(err);
+const copy=d=>d?JSON.parse(JSON.stringify(d)):null;
+const by=()=>me?me.slice(0,20):null;
+
+function makeRow(id){
+  const r=document.createElement('div');r.className='row';r.dataset.id=id;
+  r.innerHTML=`<div class="nm"><span class="tx"></span></div><button class="mk" type="button" aria-label="Für Samstag ankreuzen">${X}<span class="by"></span></button><input class="qty" maxlength="30" aria-label="Menge oder Notiz" enterkeyhint="done"><button class="ck" type="button" aria-label="Im Korb">${TICK}</button>`;
+  return r;
+}
+function fill(id){
+  const d=items.get(id);if(!d)return;
+  let r=rows.get(id);if(!r){r=makeRow(id);rows.set(id,r);list.appendChild(r)}
+  r.classList.toggle('need',!!d.need);r.classList.toggle('got',!!d.got);r.classList.toggle('once',!!d.once);
+  r.querySelector('.tx').textContent=d.text||'';
+  r.querySelector('.mk').setAttribute('aria-pressed',d.need?'true':'false');
+  r.querySelector('.ck').setAttribute('aria-pressed',d.got?'true':'false');
+  const q=r.querySelector('.qty');if(document.activeElement!==q)q.value=d.qty||'';
+  r.querySelector('.by').textContent=d.need&&typeof d.by==='string'?d.by:'';
+}
+function layout(){
+  order=[...items.keys()].sort((a,b)=>(items.get(a).order??0)-(items.get(b).order??0)||(a<b?-1:1));
+  const shop=view==='einkaufen',cnt=[0,0];let need=0,got=0;
+  order.forEach((id,i)=>{const r=rows.get(id),d=items.get(id);if(!r)return;
+    if(d.need){need++;if(d.got)got++}
+    const g=d.got?1:0;if(shop&&d.need)cnt[g]++;
+    r.style.order=shop?g*10000+i+1:i+1});
+  document.querySelectorAll('.gh').forEach(h=>{const g=+h.dataset.g;h.style.order=g*10000;h.hidden=!shop||!cnt[g]});
+  $('#empty').hidden=!loaded||items.size>0;
+  if(!loaded&&!items.size)return;
+  $('#stat').textContent=shop?(need?`Noch ${need-got} von ${need}`:'Für Samstag ist noch nichts angekreuzt')
+    :(need?`${need} ${need===1?'Sache':'Sachen'} für Samstag`+(got?` · ${got} im Korb`:''):'Noch nichts angekreuzt');
+}
+
+function patch(id,p){run(fb.updateDoc(itemRef(id),p))}
+function toggleNeed(id){const d=items.get(id);if(!d)return;
+  patch(id,d.need?{need:false,got:false,qty:'',by:null}:{need:true,by:by(),at:Date.now()})}
+function toggleGot(id){const d=items.get(id);if(!d)return;
+  patch(id,d.need?{got:!d.got}:{got:true,need:true,by:by(),at:Date.now()})}
+function maxOrder(){return Math.max(0,...[...items.values()].map(d=>+d.order||0))}
+
+list.addEventListener('click',e=>{
+  const r=e.target.closest('.row[data-id]');
+  if(!r){if(e.target.closest('.blank'))$('#newTxt').focus();return}
+  const id=r.dataset.id;
+  if(e.target.closest('.qty')||!db)return;
+  if(e.target.closest('.mk')){toggleNeed(id);return}
+  if(e.target.closest('.ck')){toggleGot(id);return}
+  if(e.target.closest('.nm')){if(document.body.classList.contains('edit'))openEdit(id);else if(view==='einkaufen')toggleGot(id);else toggleNeed(id)}
+});
+list.addEventListener('change',e=>{
+  if(!e.target.classList.contains('qty')||!db)return;
+  const id=e.target.closest('.row').dataset.id,d=items.get(id);if(!d)return;
+  const v=e.target.value.trim().slice(0,30);if(v===(d.qty||''))return;
+  const p={qty:v};if(v&&!d.need)Object.assign(p,{need:true,by:by(),at:Date.now()});patch(id,p);
+});
+list.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('qty'))e.target.blur()});
+list.addEventListener('focusout',e=>{if(e.target.classList.contains('qty')){const id=e.target.closest('.row').dataset.id;setTimeout(()=>fill(id),0)}});
+
+$('#add').addEventListener('submit',e=>{
+  e.preventDefault();if(!db)return;
+  const t=$('#newTxt').value.trim();if(!t)return;
+  const ref=fb.doc(fb.collection(db,'lists',key,'items'));
+  run(fb.setDoc(ref,{text:t.slice(0,120),order:maxOrder()+1,need:true,got:false,qty:'',once:!$('#keep').checked,by:by(),at:Date.now()}));
+  $('#newTxt').value='';$('#keep').checked=false;
+  remember('„'+cut(t,30)+'“ eingetragen',[[ref.id,null]]);
+});
+
+$('#seedBtn').addEventListener('click',()=>{
+  if(!db||items.size)return;
+  const b=fb.writeBatch(db);
+  START.forEach((t,i)=>{const id='i'+String(i+1).padStart(2,'0');b.set(itemRef(id),{text:t,order:i+1,need:false,got:false,qty:'',once:false,by:null,at:0})});
+  run(b.commit());
+});
+
+$('#undo').addEventListener('click',()=>{
+  const u=undo;undo=null;$('#toast').hidden=true;if(!u||!db)return;
+  const b=fb.writeBatch(db);
+  for(const [id,prev] of u){if(prev)b.set(itemRef(id),prev);else b.delete(itemRef(id))}
+  run(b.commit());
+});
+
+$('#editBtn').addEventListener('click',()=>{
+  const on=document.body.classList.toggle('edit');
+  $('#editBtn').textContent=on?'Fertig':'Bearbeiten';$('#editNote').hidden=!on;
+});
+let editId=null;
+function openEdit(id){const d=items.get(id);if(!d)return;editId=id;$('#edTxt').value=d.text||'';$('#edKeep').checked=!d.once;$('#ed').showModal()}
+$('#edNo').addEventListener('click',()=>$('#ed').close());
+$('#edSave').addEventListener('click',()=>{
+  const d=items.get(editId),t=$('#edTxt').value.trim();if(!d||!t){$('#ed').close();return}
+  const p={};if(t!==d.text)p.text=t.slice(0,120);const once=!$('#edKeep').checked;if(once!==!!d.once)p.once=once;
+  if(Object.keys(p).length){remember('Geändert',[[editId,copy(d)]]);patch(editId,p)}
+  $('#ed').close();
+});
+$('#edDel').addEventListener('click',()=>{
+  const d=items.get(editId);if(!d)return;
+  remember('„'+cut(d.text||'',30)+'“ gelöscht',[[editId,copy(d)]]);
+  run(fb.deleteDoc(itemRef(editId)));$('#ed').close();
+});
+function move(dir){
+  const i=order.indexOf(editId),j=i+dir;if(i<0||j<0||j>=order.length)return;
+  const a=editId,b=order[j],oa=+items.get(a).order||0,ob=+items.get(b).order||0;
+  if(oa===ob){patch(a,{order:ob+dir*.5});return}
+  patch(a,{order:ob});patch(b,{order:oa});
+}
+$('#edUp').addEventListener('click',()=>move(-1));
+$('#edDown').addEventListener('click',()=>move(1));
+
+$('#doneBtn').addEventListener('click',()=>$('#done').showModal());
+$('#doneNo').addEventListener('click',()=>$('#done').close());
+$('#doneGo').addEventListener('click',()=>{
+  $('#done').close();if(!db)return;
+  const keepOpen=$('#keepOpen').checked,ent=[],b=fb.writeBatch(db);
+  for(const [id,d] of items){
+    if(keepOpen&&d.need&&!d.got)continue;
+    if(d.once){ent.push([id,copy(d)]);b.delete(itemRef(id))}
+    else if(d.need||d.got||d.qty){ent.push([id,copy(d)]);b.update(itemRef(id),{need:false,got:false,qty:'',by:null})}}
+  if(!ent.length){toast('Nichts zu leeren.',false);return}
+  remember('Neue Woche – Liste geleert',ent);
+  run(b.commit());
+});
+
+$('#shareBtn').addEventListener('click',()=>{
+  $('#shareUrl').value=linkFor(key);$('#meName').value=me;
+  $('#sendBtn').hidden=!navigator.share;$('#share').showModal();
+});
+$('#copyBtn').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(linkFor(key));$('#copyBtn').textContent='Kopiert ✓'}
+  catch(e){$('#shareUrl').select();$('#copyBtn').textContent='Bitte markieren und kopieren'}
+  setTimeout(()=>{$('#copyBtn').textContent='Link kopieren'},2500);
+});
+$('#sendBtn').addEventListener('click',()=>{navigator.share({title:'Einkaufsliste',text:'Unsere Einkaufsliste:',url:linkFor(key)}).catch(()=>{})});
+$('#meName').addEventListener('change',()=>{me=$('#meName').value.trim().slice(0,20);store.set('name',me)});
+$('#shareClose').addEventListener('click',()=>{me=$('#meName').value.trim().slice(0,20);store.set('name',me);$('#share').close()});
+
+$('#createBtn').addEventListener('click',()=>useKey(newKey()));
+$('#joinBtn').addEventListener('click',()=>{const k=keyFrom($('#joinTxt').value);if(k)useKey(k);else $('#joinMsg').textContent='Das sieht nicht wie ein Link zur Familienliste aus.'});
+
+function route(){
+  const h=location.hash.slice(1);view=h==='einkaufen'?h:'liste';
+  document.body.dataset.v=view;
+  document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
+  if(view!=='liste'&&document.body.classList.contains('edit'))$('#editBtn').click();
+  $('#editBtn').hidden=view!=='liste';
+  layout();
+}
+addEventListener('hashchange',route);
+const OFF='Kein Netz – deine Änderungen werden gespeichert, sobald wieder Verbindung da ist.';
+function online(){if(!db)return;if(!navigator.onLine)note(OFF);else if($('#note').textContent===OFF)note('')}
+addEventListener('online',online);addEventListener('offline',online);
+
+async function start(k){
+  key=k;$('#welcome').hidden=true;$('#app').hidden=false;$('#tabs').hidden=false;$('#shareBtn').hidden=false;route();
+  let cfg;
+  try{cfg=(await import('./firebase-config.js')).firebaseConfig}catch(e){cfg=null}
+  if(!cfg||!cfg.apiKey||/HIER/.test(cfg.apiKey)){note('Firebase ist noch nicht eingerichtet: Bitte die Datei firebase-config.js ausfüllen.');$('#stat').textContent='Nicht verbunden';return}
+  try{
+    const [app,fs]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-firestore.js')]);
+    fb=fs;const a=app.initializeApp(cfg);
+    try{db=fs.initializeFirestore(a,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}
+    catch(e){db=fs.getFirestore(a)}
+  }catch(e){note('Die Verbindung zur Datenbank konnte nicht geladen werden. Bitte Internet prüfen und neu öffnen.');$('#stat').textContent='Nicht verbunden';return}
+  const timer=setTimeout(()=>{if(!loaded)note('Die Liste ist gerade nicht erreichbar. Die Anzeige kann veraltet sein.')},10000);
+  fb.onSnapshot(fb.collection(db,'lists',key,'items'),{includeMetadataChanges:true},snap=>{
+    const changed=[];
+    for(const ch of snap.docChanges()){const id=ch.doc.id;
+      if(ch.type==='removed'){items.delete(id);rows.get(id)?.remove();rows.delete(id)}
+      else{items.set(id,ch.doc.data());changed.push(id)}}
+    if(!snap.metadata.fromCache&&!loaded){loaded=true;clearTimeout(timer);note('')}
+    if(!loaded&&items.size)loaded=true;
+    changed.forEach(fill);layout();online();
+  },e=>{clearTimeout(timer);loaded=true;
+    note(e&&e.code==='permission-denied'?'Zugriff verweigert. Sind die Firestore-Regeln richtig eingetragen?':'Die Liste konnte nicht geladen werden. Bitte später neu öffnen.');layout()});
+}
+
+route();
+const k0=keyFrom(location.search)||(KEY_RE.test(store.get('key')||'')?store.get('key'):null);
+if(k0)useKey(k0);else $('#welcome').hidden=false;
+</script>
+</body>
+</html>
