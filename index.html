@@ -63,12 +63,11 @@ main{max-width:1000px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right
 .keep{display:flex;align-items:center;gap:6px;padding:0 10px;font-size:15px;color:var(--mute);white-space:nowrap}
 .keep input{width:20px;height:20px;accent-color:var(--pen)}
 .add button{border:0;background:none;font-size:30px;line-height:1;color:var(--pen)}
-.blank{order:900001;cursor:text}
 .empty{order:1;padding:18px 12px;color:var(--mute)}
 .empty .btn{margin-top:10px}
 .edit .nm .tx{text-decoration:underline dotted var(--pen);text-underline-offset:5px}
 [data-v=einkaufen] .row{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 64px}
-[data-v=einkaufen] .mk,[data-v=einkaufen] .c-mk,[data-v=einkaufen] .blank,[data-v=einkaufen] .row[data-id]:not(.need){display:none}
+[data-v=einkaufen] .mk,[data-v=einkaufen] .c-mk,[data-v=einkaufen] .row[data-id]:not(.need){display:none}
 [data-v=einkaufen] .got{opacity:.7}
 .welcome{max-width:560px;padding:28px 0}
 .welcome h2{margin:0 0 10px;font-size:30px;line-height:1.1}
@@ -131,8 +130,6 @@ label.lbl{display:block;font-weight:700;margin:14px 0 6px}
         <label class="keep" title="Bleibt dauerhaft auf der Liste"><input type="checkbox" id="keep"><span>fest</span></label>
         <button type="submit" aria-label="Eintragen">+</button>
       </form>
-      <div class="row blank" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-      <div class="row blank" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     </div>
   </section>
 </main>
@@ -266,7 +263,7 @@ function maxOrder(){return Math.max(0,...[...items.values()].map(d=>+d.order||0)
 
 list.addEventListener('click',e=>{
   const r=e.target.closest('.row[data-id]');
-  if(!r){if(e.target.closest('.blank'))$('#newTxt').focus();return}
+  if(!r)return;
   const id=r.dataset.id;
   if(e.target.closest('.qty')||!db)return;
   if(e.target.closest('.mk')){toggleNeed(id);return}
